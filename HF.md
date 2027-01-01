@@ -3,7 +3,7 @@
 Osobny tryb modemu na fale krótkie. Ramki FM się nie zmieniły, a oba tryby są ze sobą niezgodne.
 
 **Stan:** sprawdzony wyłącznie w symulatorze (`fmofdm/hf_channel.py`). Nie był używany na żadnym radiu.
-`narzedzie.py` go jeszcze nie obsługuje.
+Pliki WAV robi `narzedzie.py` z opcją `--hf`; próbę na radiach opisuje [PROBA_HF.md](PROBA_HF.md).
 
 ## Dlaczego obecny modem nie wystarcza
 

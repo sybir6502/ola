@@ -37,6 +37,8 @@ PPOS = np.arange(0, NC, PSTEP)
 MAX_CW = 32
 MAX_REP_CW = 16             # ogranicza ramkę do ok. 8 s (rozjazd zegarów)
 
+THR = 0.27                  # próg wykrycia preambuły
+
 # założenia estymatora: opóźnienia +-3,5 ms wokół okna FFT, rozrzut Dopplera 1,5 Hz (2 sigma)
 DELAY_S = 3.5e-3
 SPREAD_HZ = 1.5
@@ -258,8 +260,8 @@ class RxHF:
         F[(f < lo) | (f > hi)] = 0
         return 2 * np.fft.ifft(F)
 
-    def _sync(self, x, thr):
-        """Korelacja z preambułą dla siatki odstrojeń -> lista (próbka, odstrojenie)."""
+    def _match(self, x):
+        """Zgodność z preambułą (0-1) i najlepsze odstrojenie dla każdej próbki."""
         L = len(self.ref)
         nf = 1 << int(np.ceil(np.log2(len(x) + L)))
         X = _cfft(x.astype(np.complex64), nf)
@@ -275,12 +277,16 @@ class RxHF:
             best[up], arg[up] = c[up], i
         cs = np.concatenate([[0], np.cumsum(np.abs(x) ** 2)])
         e = cs[L:] - cs[:-L]
-        q = best / np.sqrt(np.maximum(e, e.max() * 1e-6 + 1e-20))
+        return best / np.sqrt(np.maximum(e, e.max() * 1e-6 + 1e-20)), fs[arg]
+
+    def _sync(self, x, thr):
+        """Lista początków ramek: (próbka, odstrojenie)."""
+        q, off = self._match(x)
         out, above, i = [], np.flatnonzero(q > thr), 0
         while i < len(above):
             a = above[i]
             p = a + int(np.argmax(q[a:a + NPRE * NSYM]))
-            out.append((p, fs[arg[p]]))
+            out.append((p, off[p]))
             i = np.searchsorted(above, p + NPRE * NSYM)
         return out
 
@@ -294,13 +300,25 @@ class RxHF:
         # przesunięcie okna o pół odstępu zdjęte z faz nośnych, więc ścieżki leżą wokół zera
         return np.fft.fft(seg, axis=1)[:, CAR] * np.exp(2j * np.pi * CAR * (NCP - NCP // 2) / NFFT)
 
-    def demodulate(self, audio, thr=0.27):
+    def _baseband(self, a):
+        lo, hi = CAR[0] * FI / NFFT, CAR[-1] * FI / NFFT
+        return self._analytic(resample_poly(a, 1, DEC), lo - self.max_offset - 40, hi + self.max_offset + 40)
+
+    def match(self, audio):
+        """Najlepsza zgodność z preambułą w nagraniu i jej odstrojenie, do diagnozy."""
+        a = np.asarray(audio, float)
+        if len(a) < (NPRE + NHDR) * NSYM * DEC:
+            return 0.0, 0.0
+        q, off = self._match(self._baseband(a))
+        i = int(np.argmax(q))
+        return float(q[i]), float(off[i])
+
+    def demodulate(self, audio, thr=THR):
         """Znajduje i dekoduje wszystkie ramki w buforze 48 kHz."""
         a = np.asarray(audio, float)
         if len(a) < (NPRE + NHDR) * NSYM * DEC:
             return []
-        lo, hi = CAR[0] * FI / NFFT, CAR[-1] * FI / NFFT
-        x = self._analytic(resample_poly(a, 1, DEC), lo - self.max_offset - 40, hi + self.max_offset + 40)
+        x = self._baseband(a)
         frames, last = [], -1
         for p, f in self._sync(x, thr):
             if p < last:

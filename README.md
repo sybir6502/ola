@@ -8,14 +8,15 @@ Nie ma jeszcze ARQ, KISS ani pracy na żywo z karty dźwiękowej; są pliki WAV.
 **Wyniki pomiarów:** w paczce ich nie ma. Starą tabelę i wykres usunąłem, bo pochodziły sprzed
 wygładzenia przejść między symbolami i mogły zostać częściowo nadpisane. Odtworzysz je sam (niżej).
 
-**Fale krótkie:** osobny prototyp trybu HF/SSB, też tylko z symulatora, opisuje [HF.md](HF.md).
+**Fale krótkie:** osobny prototyp trybu HF/SSB, też tylko z symulatora, opisuje [HF.md](HF.md),
+a pierwszą próbę przez SSB [PROBA_HF.md](PROBA_HF.md).
 
 ## Instalacja
 
     python3 -m venv venv
     . venv/bin/activate            # Windows: venv\Scripts\activate
     pip install -r requirements.txt
-    python3 -m pytest -q tests     # powinno być: 67 passed
+    python3 -m pytest -q tests     # powinno być: 74 passed
 
 Wszystkie komendy uruchamiaj w katalogu z tym plikiem.
 
