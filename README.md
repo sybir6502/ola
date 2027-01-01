@@ -8,12 +8,14 @@ Nie ma jeszcze ARQ, KISS ani pracy na żywo z karty dźwiękowej; są pliki WAV.
 **Wyniki pomiarów:** w paczce ich nie ma. Starą tabelę i wykres usunąłem, bo pochodziły sprzed
 wygładzenia przejść między symbolami i mogły zostać częściowo nadpisane. Odtworzysz je sam (niżej).
 
+**Fale krótkie:** osobny prototyp trybu HF/SSB, też tylko z symulatora, opisuje [HF.md](HF.md).
+
 ## Instalacja
 
     python3 -m venv venv
     . venv/bin/activate            # Windows: venv\Scripts\activate
     pip install -r requirements.txt
-    python3 -m pytest -q tests     # powinno być: 41 passed
+    python3 -m pytest -q tests     # powinno być: 67 passed
 
 Wszystkie komendy uruchamiaj w katalogu z tym plikiem.
 
@@ -104,6 +106,7 @@ Gdy pliki są duże, najważniejszy jest punkt 1.
 - `fmofdm/modem.py` – ramka, modulator, synchronizacja, demodulator
 - `fmofdm/ldpc.py` – kod LDPC; `python3 -m fmofdm.ldpc` wypisuje tablice dla C
 - `fmofdm/channel.py` – symulator toru FM
+- `fmofdm/hf.py`, `fmofdm/hf_channel.py`, `bench_hf.py` – tryb HF, symulator kanału HF i jego pomiary
 - `narzedzie.py` – plik/WAV, kalibracja, symulacja
 - `bench.py`, `wykres.py` – pomiary
 - `tests/` – testy
